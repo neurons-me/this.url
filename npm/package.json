@@ -5,7 +5,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/place.test.ts",
+    "test:compat": "../../GUI/Typescript/node_modules/.bin/tsx --test tests/parsers.compat.test.ts tests/parity.test.ts"
   },
   "repository": {
     "type": "git",
