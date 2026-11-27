@@ -1,7 +1,7 @@
 // place.test.ts -- the place contract (../src/place.ts, design ../../docs/URL-DOM.md §1). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alterEgo, alterEgoTarget, decodePart, formatPlace, place, PlaceError, queryEntries, readAlterEgo, writeSegment } from '../src/place.ts';
+import { decodePart, formatPlace, place, PlaceError, queryEntries } from '../src/place.ts';
 
 const CASES = [
   'https://es.wikipedia.org/wiki/Pastor_alemán?oldid=123#Historia',
@@ -65,48 +65,4 @@ test('not a place: not a URL, another scheme, credentials', () => {
   for (const bad of ['not a url', 'javascript:alert(1)', 'data:text/html,x', 'mailto:a@b.c', 'https://u:p@x.org/', 'https://cleaker.me@evil.example/']) {
     assert.throws(() => place(bad), PlaceError, bad);
   }
-});
-
-test('alter ego: a projection (lossy on purpose) -- different URLs, same me://', () => {
-  const same = [
-    'https://es.wikipedia.org/wiki/Pastor_alem%C3%A1n?oldid=123#Historia',
-    'http://es.wikipedia.org:8080/wiki/Pastor_alemán',
-    'https://ES.wikipedia.org/wiki/Pastor_alemán/',
-  ].map((u) => alterEgo(place(u)));
-  assert.equal(new Set(same).size, 1, same.join(' | '));
-  assert.equal(same[0], 'me://es.wikipedia.org/wiki["Pastor_alemán"]');
-  assert.equal(alterEgo(place('https://x.org/')), 'me://x.org');
-  assert.equal(alterEgo(place('https://cleaker.me/docs/en/The-Model')), 'me://cleaker.me/docs.en.The-Model');
-});
-
-test('segment keys: plain identifiers bare; everything else quoted with escapes, never a loose bracket or quote', () => {
-  assert.equal(writeSegment('wiki'), 'wiki');
-  assert.equal(writeSegment('a.b'), '["a.b"]');
-  assert.equal(writeSegment('a/b'), '["a/b"]');
-  assert.equal(writeSegment('x"y'), '["x\\"y"]');
-  assert.equal(writeSegment('x\\y'), '["x\\\\y"]');
-  assert.equal(writeSegment('a]b[c'), '["a\\u005Db\\u005Bc"]');
-  assert.equal(writeSegment(''), '[""]');
-});
-
-test('readAlterEgo recovers exactly the segments the writer was given', () => {
-  const segs = ['wiki', 'Pastor_alemán', 'a.b', 'a/b', 'x"y', 'x\\y', 'a]b[c', 'a b', '100%', 'tab\there', 'emoji 🐕', '-', '0'];
-  const me = `me://h.test/${segs.map((s, i) => { const w = writeSegment(s); return w.startsWith('[') || i === 0 ? w : `.${w}`; }).join('')}`;
-  assert.deepEqual(readAlterEgo(me), { host: 'h.test', op: null, segments: segs });
-  const target = alterEgoTarget(place('https://es.wikipedia.org/wiki/Pastor_alem%C3%A1n'));
-  assert.equal(target, 'me://es.wikipedia.org:read/wiki["Pastor_alemán"]');
-  assert.deepEqual(readAlterEgo(target), { host: 'es.wikipedia.org', op: 'read', segments: ['wiki', 'Pastor_alemán'] });
-  assert.equal(alterEgoTarget(place('https://x.org/')), 'me://x.org:read/_', 'the root, as the monad writes it');
-  assert.deepEqual(readAlterEgo('me://x.org:read/_').segments, []);
-  assert.equal(writeSegment('_'), '["_"]', 'a real _ segment is not the root');
-  assert.deepEqual(readAlterEgo(alterEgoTarget(place('https://x.org/_'))).segments, ['_']);
-  assert.deepEqual(readAlterEgo(alterEgoTarget(place('http://[::1]:8080/p'))), { host: '[::1]', op: 'read', segments: ['p'] });
-  for (const u of CASES.filter((c) => c.startsWith('http'))) {
-    const p = place(u);
-    const expected = p.path.map(decodePart).filter((s) => s !== '');
-    assert.deepEqual(readAlterEgo(alterEgo(p)).segments, expected, u);
-  }
-  assert.throws(() => readAlterEgo('me://h/["open'), PlaceError);
-  assert.throws(() => readAlterEgo('me://h/["bad\\q"]'), PlaceError);
-  assert.throws(() => readAlterEgo('https://h/x'), PlaceError);
 });

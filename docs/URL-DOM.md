@@ -1,6 +1,7 @@
 # this.url + this.DOM: a place, and a place inside it (design, proposal v2)
 
-**Status:** proposal, 2026-11-27, v2 after review. Step 1 (this.url's place contract) implemented locally: `npm/src/place.ts`, tests in `npm/tests/` -- not published. Steps 2-4 not implemented. The four decisions are approved (§7); the
+**Status:** 2026-11-27, v3. Step 1 implemented locally (not published): `npm/src/place.ts` (the place),
+`npm/src/record.ts` (the record in .me), entry `this.url/place`; tests in `npm/tests/`. Steps 2-4 not implemented. The four decisions are approved (§7); the
 URL ↔ `me://` contract was corrected first (§1), as the review required.
 
 The use case that sets the bar: *I opened the German Shepherd article on Wikipedia, went to the 1990 section, highlighted
@@ -32,25 +33,31 @@ place("https://es.wikipedia.org/wiki/Pastor_alemán?oldid=123#Historia") = {
 }
 ```
 
-**The `me://` form is an explicit alter ego, not a claim and not a serialization.**
+**`me://` addresses the RECORD, in the saver's own tree — never the external host.** (v3, replaces the v2 "alter ego",
+which turned `es.wikipedia.org` into a namespace and lost information.)
 
 ```
-alterEgo(place) = 'me://es.wikipedia.org/wiki["Pastor_alemán"]'
+me://suign.cleaker.me:read/web.pages.page_<32 hex>
+        ↓ resolve (the normal NRP read: namespace, disclosure, audience)
+{ type: "this.url", version: 1, href, scheme, host, pathname, search, hash }
+        ↓ href
+https://es.wikipedia.org/wiki/Pastor_alem%C3%A1n?oldid=123#Historia
 ```
 
-- It names the page's node for navigation inside .me (the graph, §5). Writing it does **not** mean a namespace
-  `es.wikipedia.org` answers: it resolves as any `me://` does, and for a host with no claim and no monad it is in the
-  `invalid`/unresolved state Beatle already has. Nothing is inferred from the host.
-- It is **lossy on purpose**: no scheme, no query, no fragment. A `me://` address has no slot for them, and the NRP
-  `[selector]` is not one: it constrains *execution* (which monad answers, NRP v0.3.0 Rule 2); `oldid=123` selects
-  *content*. So the alter ego is never used to rebuild a URL; the exact URL travels as `href` next to it.
-- Path segments: a segment that is a plain identifier is written dotted (`wiki`); any other (accents, `.`, `/`, `%`,
-  spaces, empty) is a quoted bracket key `["Pastor_alemán"]`, with `"` and `\` escaped as `\"` and `\\`.
-  Checked 2026-11-27: GUI's `parseNRPExpression` rejects `wiki.Pastor_alemán` (the `á`) and `%`, accepts
-  `wiki["Pastor_alemán"]`, `["a%2Fb"]`, `["a b"]`; but it also accepts `["x"y"]` (an unescaped quote), which is
-  ambiguous; cleaker's `parseTarget` keeps the path as one raw string (accepts all of them, splits none). Compatibility
-  is a tested contract: every alter ego this.url writes must parse in both, and round-trip to the same segments
-  (this needs the escaping rule in the parsers, not only here).
+- Two addresses, two jobs: `me://` locates the record in your tree; `https://` locates the external page. Wikipedia gets
+  no .me namespace, and the NRP selector keeps its meaning (an HTTP query is content, never `[selector]`).
+- The record stores **text only**: `href` is the truth; `scheme`, `host`, `pathname`, `search` (`''` none, `'?'` empty),
+  `hash` (same) are derived and **checked on every read** (a record that disagrees with its href is refused).
+  Segments and query parts are derived when reading, never stored.
+- **Identity**: a random opaque id `page_<32 hex>`: stable if the URL is updated, reveals no order, cannot be derived
+  from the href.
+- **Deduplication**: a private index `web.index.h_<sha256(href)>` → id, under the same audience. Saving the same href
+  reuses its record; a duplicate is explicit. **Equality for now**: identical normalized hrefs only; another revision,
+  query or fragment is another place. Equivalences are a later, explicit policy.
+- Because the record's path is built from keys we choose (`web.pages.page_…`), it never carries accents, `%` or foreign
+  dots: the existing `me://` parsers need no change for it.
+- Proven end to end (tests/resolve.e2e.test.ts): saved in a disposable monad, found again with
+  `cleaker('me://…:read/web.pages.<id>').resolve()` (HTTP to the monad's NRP read), not by reading the kernel.
 
 What moves into this.url from where it lives today (cleaker and GUI then import it; behavior unchanged):
 cleaker `surfaceOf`/`positionOf`; GUI `atParam`, `pagePlaceUrl`, `placeAfterHost`, `readArrivalPlace`, `takeArrival`.
@@ -115,7 +122,7 @@ and the same renderer draws them. Two capabilities, each with its own test: **dr
 node back to its exact place/element (a node's identity is `{place, anchor}`, not its label).
 
 ```
-web.<alter ego of the page>            <- a page
+web.pages.<id>                         <- a page (its this.url record)
 web.<…>.links -> …                     <- edges to other pages (crawler)
 web.<…>.dom.<anchor path>              <- inside it (this.DOM), the highlight focused
 ```
@@ -134,8 +141,8 @@ In the author's tree, readable by its audience (.me audiences, Ax3).
 
 ## 7. Decisions (approved 2026-11-27)
 
-1. **Path segments** are arrays; serialized with quoted bracket keys `wiki["a.b"]` and defined escaping. Compatibility
-   with both `me://` parsers is a tested contract (§1), not assumed.
+1. **Path segments** are arrays, kept raw. (v3: no longer serialized into a `me://` path at all; the record's address
+   uses our own keys, §1.)
 2. **`#` / `:~:`**: the page's own fragment and the DOM anchor are kept separately (§3).
 3. **The crawler's index** lives in the tree of whoever starts the indexing, **private by default**. A namespace can keep
    a shared index only by an explicit operation, with its audience declared. Visiting a URL never publishes browsing
@@ -146,8 +153,9 @@ In the author's tree, readable by its audience (.me audiences, Ax3).
 
 ## Order of work
 
-1. this.url: `place()`, the alter ego with its escaping, the round-trip and parser-compatibility tests; move in the
-   place code from cleaker/GUI (behavior unchanged); the crawler with relative links resolved.
+1. this.url: `place()`, the record in .me (random id, dedup index, checked reads), `this.url/place`, resolution proven
+   through `me://` (done locally); the place code from cleaker/GUI copied with parity tests (they switch to importing
+   this.url once it is published); still open: the crawler with relative links resolved.
 2. this.DOM: path as segments + reversible serialization + `resolve()`; the text anchor + re-anchoring; tested on real
    pages.
 3. The invite: resolve the pointer (audience-checked), Go there with a text fragment; then Open in .me.

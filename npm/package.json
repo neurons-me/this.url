@@ -5,8 +5,10 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/place.test.ts",
-    "test:compat": "../../GUI/Typescript/node_modules/.bin/tsx --test tests/parsers.compat.test.ts tests/parity.test.ts"
+    "build": "../../GUI/Typescript/node_modules/.bin/tsc -p tsconfig.build.json",
+    "test": "node --test tests/place.test.ts tests/record.test.ts",
+    "test:compat": "../../GUI/Typescript/node_modules/.bin/tsx --test tests/parity.test.ts",
+    "test:e2e": "../../GUI/Typescript/node_modules/.bin/tsx tests/resolve.e2e.test.ts"
   },
   "repository": {
     "type": "git",
@@ -23,5 +25,12 @@
     "cheerio": "^1.0.0-rc.12",
     "pg": "^8.12.0",
     "winston": "^3.13.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./place": {
+      "types": "./dist/place-entry.d.ts",
+      "import": "./dist/place-entry.js"
+    }
   }
 }
