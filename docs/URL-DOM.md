@@ -131,13 +131,26 @@ Reading a foreign page needs a server fetch (browsers block cross-site reads). T
 on someone's behalf, so it gets the guard the monad already applies to the mesh bridge: public http(s) only, never
 loopback/private/metadata addresses, size and time limits, no cookies.
 
-## 6. The highlight, stored in .me
+## 6. Private places: sealed for their audience (implemented locally, this.url/sealed)
 
-```
-highlights.<id> = { place, anchor, quote, by: "suign.cleaker.me", at: <time>, audience: [ana, pablo] }
-```
+The monad answers a read **public** (everyone) or **closed** (everyone, the owner too): its "opened with key
+material" disclosure is not implemented (`pathResolver.ts`). A .me audience is not a list checked at the door: it is
+the set of keys that can decrypt. So a private place is **sealed on the client** (this.me `sealAudience`, exported for
+this) and stored as an opaque envelope; resolving its `me://` returns the envelope to anyone, and only a member's key
+opens it.
 
-In the author's tree, readable by its audience (.me audiences, Ax3).
+- Record: `{ type: "this.url/sealed", version: 1, envelope }` at `web.pages.<id>`; the envelope carries neither the
+  URL nor its host. `openPlace(value, keys)` opens it and checks the record inside (href and derived fields).
+- Index: `web.index.k_<HMAC-SHA256(indexSecret, href)>` → id. Without the saver's index secret a guessed URL cannot be
+  looked up (a plain hash would let anyone test URLs). Reuse opens the indexed record and requires the same href.
+- Proven end to end on a disposable monad through `me://` (tests/resolve.e2e.test.ts): the resolved wire has no
+  `wikipedia`/`Pastor`/`oldid`/`Historia`/`https://`; a member opens the exact href, an outsider cannot; a plain hash
+  of a guessed URL finds nothing; the saver reuses with the secret.
+- Not solved here: how members' public keys are found (the kernel leaves key distribution out of scope), where the
+  saver keeps the index secret (it must not be stored in the clear in the same tree), and concurrent dedup.
+
+The highlight follows the same shape: `highlights.<id>` sealed for `[author, ana, pablo]`, holding
+`{ place, anchor, quote, by, at }`.
 
 ## 7. Decisions (approved 2026-11-27)
 

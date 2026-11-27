@@ -14,7 +14,9 @@ import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { place } from '../src/place.ts';
-import { declareUrl, readUrlRecord, recordAddress, saveUrl, type RecordIO } from '../src/record.ts';
+import { declareUrl, indexKey, readUrlRecord, recordAddress, saveUrl, type RecordIO } from '../src/record.ts';
+import { openPlace, privateIndexKey, saveSealedUrl } from '../src/sealed.ts';
+import ME from 'this.me';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const allThis = path.resolve(here, '../../../..');
@@ -110,3 +112,48 @@ test('an id that was never saved resolves to nothing (no record, no href)', asyn
   const res = await resolveAddress(`me://${NAMESPACE}:read/web.pages.page_${'0'.repeat(32)}`);
   assert.equal(valueOf(res) ?? null, null);
 });
+
+// ── sealed: only the audience opens it, through the same me:// resolution ─────────────────────────────────────────
+const party = async (name: string) => {
+  const pair = await ME.generateP256KeyPair();
+  const identityHash = `test-${name}-${'0'.repeat(10)}`;
+  return { id: { identityHash, publicKey: await ME.exportP256PublicKey(pair.publicKey) }, key: { identityHash, privateKey: pair.privateKey } };
+};
+
+test('sealed: a member opens the exact href; an outsider gets the envelope and cannot open it', async () => {
+  const [owner, ana, eve] = await Promise.all([party('owner'), party('ana'), party('eve')]);
+  const indexSecret = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  const saved = await saveSealedUrl(io, WIKI, { audience: [owner.id, ana.id], keys: [owner.key], indexSecret });
+  const res = await resolveAddress(recordAddress(NAMESPACE, saved.id));
+  assert.equal(res.ok, true);
+  const stored = valueOf(res);
+  // what anyone who resolves the address gets: an envelope that says nothing about the URL
+  const wire = JSON.stringify(res.data);
+  for (const leak of ['wikipedia', 'Pastor', 'oldid', 'Historia', 'https://']) assert.ok(!wire.includes(leak), `the resolved envelope leaks "${leak}"`);
+  assert.equal(stored.type, 'this.url/sealed');
+  // a member opens it
+  assert.equal((await openPlace(stored, [ana.key])).href, WIKI, 'ana (in the audience) gets the exact href');
+  assert.equal((await openPlace(stored, [owner.key])).href, WIKI);
+  // an outsider cannot
+  await assert.rejects(() => openPlace(stored, [eve.key]), 'eve (outside) cannot open it');
+  await assert.rejects(() => openPlace(stored, []));
+});
+
+test('sealed index: the key is an HMAC of the href -- a guessed URL cannot be looked up; reuse still works for the saver', async () => {
+  const [owner] = await Promise.all([party('owner2')]);
+  const indexSecret = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  const u = 'https://example.org/private/notes?x=1';
+  const first = await saveSealedUrl(io, u, { audience: [owner.id], keys: [owner.key], indexSecret });
+  // an outsider who guesses the URL and computes the plain hash finds nothing
+  const guessed = await resolveAddress(`me://${NAMESPACE}:read/web.index.${await indexKey(place(u).href)}`);
+  assert.equal(valueOf(guessed) ?? null, null, 'a plain sha256 of a guessed href finds no index entry');
+  // the saver, with the secret, finds it: same record reused
+  const again = await saveSealedUrl(io, u, { audience: [owner.id], keys: [owner.key], indexSecret });
+  assert.deepEqual([again.id, again.reused], [first.id, true]);
+  const keyed = await resolveAddress(`me://${NAMESPACE}:read/web.index.${await privateIndexKey(place(u).href, indexSecret)}`);
+  assert.equal(valueOf(keyed), first.id);
+  // another secret is another index: nothing found, a new record
+  const other = await saveSealedUrl(io, u, { audience: [owner.id], keys: [owner.key], indexSecret: globalThis.crypto.getRandomValues(new Uint8Array(32)) });
+  assert.notEqual(other.id, first.id);
+});
+

@@ -31,6 +31,21 @@
     "./place": {
       "types": "./dist/place-entry.d.ts",
       "import": "./dist/place-entry.js"
+    },
+    "./sealed": {
+      "types": "./dist/sealed.d.ts",
+      "import": "./dist/sealed.js"
     }
+  },
+  "peerDependencies": {
+    "this.me": ">=4.5.0"
+  },
+  "peerDependenciesMeta": {
+    "this.me": {
+      "optional": true
+    }
+  },
+  "x-notes": {
+    "this.me": "Needed only by this.url/place's sealed records (sealAudience/openAudience, exported after this.me 4.4.0). Local dev: node_modules/this.me -> ../../../../me/Typescript (built)."
   }
 }
