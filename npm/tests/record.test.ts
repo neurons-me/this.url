@@ -70,6 +70,10 @@ test('saveUrl: the same href reuses its record; a duplicate is explicit; another
   // another revision / fragment: another record
   const d = await saveUrl(io, WIKI.replace('123', '124'));
   assert.notEqual(d.id, a.id);
+  // an index entry that points at another URL's (valid) record is refused, not reused
+  tree.set(`web.index.${await indexKey(WIKI)}`, d.id);
+  await assert.rejects(() => saveUrl(io, WIKI), /another URL/);
+  tree.set(`web.index.${await indexKey(WIKI)}`, a.id);
   // an index entry that points at a corrupted record is refused, not silently reused
   tree.set(a.path, { ...declareUrl(place(WIKI)), host: 'evil.example' });
   await assert.rejects(() => saveUrl(io, WIKI), RecordError);

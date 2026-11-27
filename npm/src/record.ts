@@ -90,6 +90,10 @@ export type RecordIO = {
 /**
  * Saves a URL in the tree: reuses the record already indexed for that exact href, or creates one with a random id and
  * indexes it. `{ duplicate: true }` always creates a new record (the index keeps pointing at the first one).
+ *
+ * Limits, stated: deduplication holds for SEQUENTIAL saves only -- two concurrent saves of the same href can both miss
+ * the index and create two records (read-then-write, no transaction). And privacy is not provided here: the record and
+ * the index are exactly as private as the branch the caller's RecordIO writes them to (see docs/URL-DOM.md §6).
  */
 export async function saveUrl(io: RecordIO, input: string, options: { duplicate?: boolean } = {}): Promise<{ id: string; path: string; record: UrlRecord; reused: boolean }> {
   const p = place(input);
@@ -100,7 +104,9 @@ export async function saveUrl(io: RecordIO, input: string, options: { duplicate?
     if (typeof existing === 'string' && /^page_[0-9a-f]{32}$/.test(existing)) {
       const stored = await io.read(`${PAGES_BRANCH}.${existing}`);
       if (stored) {
-        readUrlRecord(stored); // the indexed record must still be a valid record of a URL
+        // the indexed record must be a valid record AND of this very URL: a wrong index entry pointing at another
+        // perfectly valid record must not hand back someone else's URL
+        if (readUrlRecord(stored).href !== p.href) throw new RecordError('index entry points at a record of another URL');
         return { id: existing, path: `${PAGES_BRANCH}.${existing}`, record: stored as UrlRecord, reused: true };
       }
     }
