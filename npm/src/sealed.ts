@@ -1,4 +1,4 @@
-// sealed.ts -- a saved place that only its audience can read (docs/URL-DOM.md §6).
+// sealed.ts -- a saved place that only its audience can read (docs/en/URL-and-DOM.md §6).
 //
 // The monad answers a read either public (everyone) or closed (everyone, the owner too): it has no "this audience"
 // read. A .me audience is not a list checked at the door, it is the set of keys that can decrypt (this.me

@@ -1,41 +1,32 @@
-<img src="https://docs.neurons.me/media/all-this/webP/this.url.webp" alt="SVG Image" width="250" height="250">
+# this.url
 
-# THIS.URL
-> The this.url class is designed to fetch and parse URL data,  returning an object with structured information that can then be used for machine learning algorithms in a database or other storage. 
-
-This allows you to separate the data acquisition and preprocessing from the machine learning and analysis steps.
-
-# Getting Started:
-##### **Install `this.url`:**
-Open your terminal and run the following command to install the `this.url` package:
-
-```bash
-npm i this.url
-```
-
-##### **Import `this.url` in Your Project:**
-In the JavaScript file where you want to use `this.url`, import the `thisURL` class.
+> **A URL, declared.** The exact address as data.
 
 ```js
-import thisURL from 'this.url';
+import { place, formatPlace, decodePart, queryEntries } from 'this.url/place';
+
+const p = place('https://es.wikipedia.org/wiki/Pastor_alemán?oldid=123&lang=es#Historia');
+// { input, href, scheme, host, path: ["wiki","Pastor_alem%C3%A1n"], query: [{name,value}…], fragment }
+formatPlace(p) === p.href;   // always
+p.path.map(decodePart);      // ["wiki", "Pastor_alemán"]
+queryEntries(p);             // [["oldid","123"], ["lang","es"]]
 ```
 
-# Simple Integration Example:
+- `href` is the exact, normalized address; the parts are kept raw (escapes untouched), the query as an ordered list
+  (repeats, order, `a` vs `a=`), and "no `?`/`#`" is kept apart from an empty one.
+- Not a place: non-URLs, `javascript:`, `data:`, `mailto:`, URLs with credentials.
 
-## Summary:
+Optional, only if you keep places in a `.me` tree: `declareUrl` / `saveUrl` (a `this.url` record at
+`web.pages.page_<random id>`) and `this.url/sealed` (a private place, sealed for an audience; needs `this.me` with its
+audience exports).
 
-# What is All.This?
-###### Modular Data Structures:
-**Each module** in **[all.this](https://neurons.me/all-this)** represents a specific **datastructure**. These **classes** encapsulate the functionalities and **data specific to their domain.**
+Entry `this.url` (the default) is still the old crawler; it will be rebuilt on `place()`.
 
-**[this.me](https://docs.neurons.me/this.me/index.html)  - [this.audio](https://docs.neurons.me/this.audio/index.html) - [this.text](https://docs.neurons.me/this.text/index.html) - [this.wallet](https://docs.neurons.me/this.wallet/index.html) - [this.img](https://docs.neurons.me/this.img/index.html) - [this.pixel](https://docs.neurons.me/this.pixel/index.html) - [be.this](https://docs.neurons.me/be.this/index.html) - [this.DOM](https://docs.neurons.me/this.DOM/index.html) - [this.env](https://docs.neurons.me/this.env/index.html) - [this.GUI](https://docs.neurons.me/this.GUI/index.html) - [this.be](https://docs.neurons.me/this.be/index.html) - [this.video](https://docs.neurons.me/this.video/index.html) - [this.dictionaries](https://docs.neurons.me/this.dictionaries/index.html)** 
+Docs: https://neurons-me.github.io/this.url/ · MIT · [neurons.me](https://neurons.me)
 
-#### Contribution
-If you are interested in collaborating or wish to share your insights, please feel free to reach out or contribute to the project.
-
-#### License & Policies
-- **License**: MIT License.
-- **Learn more** at **https://docs.neurons.me**
-  [Terms](https://docs.neurons.me/terms-and-conditions) | [Privacy](https://docs.neurons.me/privacy-policy)
-
-  <img src="https://docs.neurons.me/neurons.me.webp" alt="neurons.me logo" width="123" height="123">
+```sh
+npm test            # contract + record (node --test)
+npm run test:compat # parity with cleaker/GUI (needs the all.this checkout)
+npm run test:e2e    # me:// resolution on a disposable monad (needs the all.this checkout)
+npm run build       # dist/ for this.url/place and this.url/sealed
+```

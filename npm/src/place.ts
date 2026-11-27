@@ -1,5 +1,5 @@
 // place.ts -- a URL, declared: the structured place is the source of truth, `href` its exact serialization.
-// Design: ../../docs/URL-DOM.md §1.
+// Design: ../../docs/en/URL-and-DOM.md §1.
 //
 //   place(input)        -> Place  (input kept as received; href = the WHATWG-normalized URL)
 //   formatPlace(place)  -> href   (exactly; formatPlace(place(x)) === place(x).href for every accepted x)

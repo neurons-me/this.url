@@ -1,4 +1,4 @@
-// this.url/place -- a URL declared, and stored in .me as a this.url record (docs/URL-DOM.md).
+// this.url/place -- a URL declared, and stored in .me as a this.url record (docs/en/URL-and-DOM.md).
 export { place, formatPlace, decodePart, queryEntries, PlaceError } from './place.ts';
 export type { Place, QueryPart } from './place.ts';
 export {

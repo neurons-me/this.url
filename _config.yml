@@ -1,0 +1,43 @@
+title: this.url
+description: A URL, declared. The exact address as data every piece of the neurons.me environment reads the same way.
+url: https://neurons-me.github.io
+baseurl: "/this.url"
+
+remote_theme: neurons-me/neurons-me
+
+plugins:
+  - jekyll-remote-theme
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  parse_block_html: true
+  hard_wrap: false
+
+exclude:
+  - npm/node_modules
+  - npm/dist
+  - npm/src
+  - npm/tests
+  - crate/target
+  - py/__pycache__
+  - node_modules
+  - "*/node_modules"
+  - vendor
+
+gui_doc:
+  docs_url: https://neurons-me.github.io/this.url/docs/
+  github_url: https://github.com/neurons-me/this.url
+  docs_prefix: /this.url/docs/en/
+
+me_theme:
+  brand: this.url
+  nav:
+    - label: Home
+      url: https://neurons-me.github.io/
+    - label: Docs
+      relative_url: /docs/
+    - label: Github
+      url: https://github.com/neurons-me/this.url
+    - label: All.This
+      url: https://neurons-me.github.io/all.this/

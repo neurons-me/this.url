@@ -1,5 +1,5 @@
 // record.ts -- a URL stored in .me: the this.url record, its random id and the private href -> id index.
-// Design: ../../docs/URL-DOM.md.
+// Design: ../../docs/en/URL-and-DOM.md.
 //
 // The me:// address is the RECORD's, in the saver's own tree -- never the external host's:
 //
@@ -93,7 +93,7 @@ export type RecordIO = {
  *
  * Limits, stated: deduplication holds for SEQUENTIAL saves only -- two concurrent saves of the same href can both miss
  * the index and create two records (read-then-write, no transaction). And privacy is not provided here: the record and
- * the index are exactly as private as the branch the caller's RecordIO writes them to (see docs/URL-DOM.md §6).
+ * the index are exactly as private as the branch the caller's RecordIO writes them to (see docs/en/URL-and-DOM.md §6).
  */
 export async function saveUrl(io: RecordIO, input: string, options: { duplicate?: boolean } = {}): Promise<{ id: string; path: string; record: UrlRecord; reused: boolean }> {
   const p = place(input);

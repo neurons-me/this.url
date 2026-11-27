@@ -1,4 +1,18 @@
-# this.url + this.DOM: a place, and a place inside it (design, proposal v2)
+---
+layout: gui-doc
+title: "URL and DOM"
+description: "A place, and a place inside it: this.url declares the page, this.DOM the element and the lines; how a shared link lands there."
+mepath:
+  - text: this.url
+    url: https://neurons-me.github.io/this.url/
+  - text: Docs
+    url: https://neurons-me.github.io/this.url/docs/
+canonical: https://neurons-me.github.io/this.url/docs/en/URL-and-DOM.html
+crumb: url and dom
+related:
+  - Place.html
+---
+# URL and DOM: a place, and a place inside it
 
 **Status:** 2026-11-27, v3. Step 1 implemented locally (not published): `npm/src/place.ts` (the place),
 `npm/src/record.ts` (the record in .me), entry `this.url/place`; tests in `npm/tests/`. Steps 2-4 not implemented. The four decisions are approved (§7); the

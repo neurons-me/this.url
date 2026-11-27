@@ -1,0 +1,12 @@
+{
+ "/this.url/docs/en/Place.html": {
+  "href": "https://neurons-me.github.io/this.url/docs/en/Place.html",
+  "title": "Place",
+  "desc": "A URL, declared: the exact address as data."
+ },
+ "/this.url/docs/en/URL-and-DOM.html": {
+  "href": "https://neurons-me.github.io/this.url/docs/en/URL-and-DOM.html",
+  "title": "URL and DOM",
+  "desc": "A page, and a place inside it."
+ }
+}

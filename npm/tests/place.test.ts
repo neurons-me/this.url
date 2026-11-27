@@ -1,4 +1,4 @@
-// place.test.ts -- the place contract (../src/place.ts, design ../../docs/URL-DOM.md §1). Run: node --test tests/
+// place.test.ts -- the place contract (../src/place.ts, design ../../docs/en/URL-and-DOM.md §1). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decodePart, formatPlace, place, PlaceError, queryEntries } from '../src/place.ts';
