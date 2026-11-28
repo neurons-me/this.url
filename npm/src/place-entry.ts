@@ -6,3 +6,5 @@ export {
   RECORD_TYPE, RECORD_VERSION, PAGES_BRANCH, INDEX_BRANCH,
 } from './record.ts';
 export type { UrlRecord, RecordIO } from './record.ts';
+export { crawl, linksOf, titleOf } from './crawl.ts';
+export type { PageGraph, PageNode, LinkEdge, FetchPage, FetchedPage, CrawlOptions } from './crawl.ts';
