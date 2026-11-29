@@ -8,3 +8,5 @@ export {
 export type { UrlRecord, RecordIO } from './record.ts';
 export { crawl, linksOf, titleOf } from './crawl.ts';
 export type { PageGraph, PageNode, LinkEdge, FetchPage, FetchedPage, CrawlOptions } from './crawl.ts';
+export { walk, parseWalk, linkFields, WalkError } from './walk.ts';
+export type { WalkOptions, WalkResult, WalkStep, LinkFields } from './walk.ts';
