@@ -37,6 +37,15 @@ test('depth is the path: one step per .links, each from the pages the last step 
   assert.deepEqual(log, [START, W('Alemania'), W('Berl%C3%ADn'), W('Lobo')]);
   assert.deepEqual(g.reached, [W('Berl%C3%ADn'), W('Lobo')]);
   assert.equal(st(g, W('Portada')), 'pending', 'other branches of the start are not walked');
+  assert.deepEqual(g.levels, [[START], [W('Alemania')], [W('Berl%C3%ADn'), W('Lobo')]]);
+  assert.deepEqual(g.followed.map((e) => [e.step, e.from, e.to]), [[1, START, W('Alemania')], [2, W('Alemania'), W('Berl%C3%ADn')], [2, W('Alemania'), W('Lobo')]]);
+});
+
+test('followed is what each page selected, not every link between the levels', async () => {
+  // Pastor's 3rd link is Alemania; Lobo's 3rd is Coyote. Pastor also links Lobo, but not as its 3rd: not followed.
+  const g = await walk(START, 'links[["1","2"]].links[3..3]', { fetchPage: site() });
+  assert.deepEqual(g.followed.filter((e) => e.step === 2).map((e) => [e.from, e.to]), [[W('Lobo'), W('Coyote')]]);
+  assert.deepEqual(g.levels[2], [W('Coyote')]);
 });
 
 test('filters over href, text, host, path with && and || (the .me operators)', async () => {

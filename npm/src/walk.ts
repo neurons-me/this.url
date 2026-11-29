@@ -34,6 +34,10 @@ export type WalkResult = PageGraph & {
   steps: Array<{ text: string; reached: number }>;
   /** true when maxPages stopped the walk before it read everything it was asked to. */
   truncated: boolean;
+  /** The path itself: levels[0] = [root], levels[i] = the pages step i arrived at. */
+  levels: string[][];
+  /** Exactly the links each step followed (step is 1-based), not every link between those pages. */
+  followed: Array<LinkEdge & { step: number }>;
 };
 
 export type LinkFields = { href: string; text: string; host: string; path: string };
@@ -129,16 +133,22 @@ export async function walk(start: string, expression: string, options: WalkOptio
   await readAll([root]);
   let frontier = [root];
   const done: WalkResult['steps'] = [];
-  for (const step of steps) {
+  const levels: string[][] = [[root]];
+  const followed: WalkResult['followed'] = [];
+  for (const [i, step] of steps.entries()) {
     const next: string[] = [];
     const seen = new Set<string>();
     for (const key of frontier) {
-      for (const e of select(state.linksOf.get(key) ?? [], step)) if (!seen.has(e.to)) { seen.add(e.to); next.push(e.to); }
+      for (const e of select(state.linksOf.get(key) ?? [], step)) {
+        followed.push({ ...e, step: i + 1 });
+        if (!seen.has(e.to)) { seen.add(e.to); next.push(e.to); }
+      }
     }
+    levels.push(next);
     await readAll(next);
     done.push({ text: step.text, reached: next.length });
     frontier = next;
     if (signal?.aborted) break;
   }
-  return { root, nodes: [...state.nodes.values()], edges: state.edges, reached: frontier, steps: done, truncated };
+  return { root, nodes: [...state.nodes.values()], edges: state.edges, reached: frontier, steps: done, truncated, levels, followed };
 }
