@@ -86,7 +86,8 @@ Neither is required to declare a URL or to read its DOM.
 | | |
 |---|---|
 | Declaring a URL (`place`, `formatPlace`) | done, tested |
-| Entry `this.url/place` | done |
-| Following links (the crawler: a page's links, resolved, as a graph) | not yet; the old crawler is still the package's main entry |
+| Entry `this.url` (also `this.url/place`) | done |
+| Following links: `crawl` (a page's links, resolved, as a graph), `walk` (chosen links, `.me` selectors) | done, tested |
+| Reading pages: `this.url/reader`, your own machine (private networks refused unless allowed) | done, tested |
 | When two URLs are the same place | only identical addresses, for now |
-| Published on npm | not yet |
+| Published on npm | 2.0.0 |

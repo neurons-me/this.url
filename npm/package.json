@@ -1,34 +1,15 @@
 {
   "name": "this.url",
-  "version": "1.0.12",
-  "description": "urls ",
-  "main": "index.js",
+  "version": "2.0.0",
+  "description": "A URL, declared: the exact address as data. Read a page and its links as a graph, walk them with .me selectors, with a local reader that refuses your private network.",
   "type": "module",
-  "scripts": {
-    "build": "../../GUI/Typescript/node_modules/.bin/tsc -p tsconfig.build.json",
-    "test": "node --test tests/place.test.ts tests/record.test.ts tests/crawl.test.ts tests/walk.test.ts tests/reader.test.ts",
-    "test:me-parity": "node --test tests/selector.parity.test.ts",
-    "test:compat": "../../GUI/Typescript/node_modules/.bin/tsx --test tests/parity.test.ts",
-    "test:e2e": "../../GUI/Typescript/node_modules/.bin/tsx tests/resolve.e2e.test.ts"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/neurons-me/this.text"
-  },
-  "keywords": [
-    "neurons.me",
-    "all.this"
-  ],
-  "author": "suign",
-  "license": "MIT",
-  "dependencies": {
-    "axios": "^1.7.2",
-    "cheerio": "^1.0.0-rc.12",
-    "pg": "^8.12.0",
-    "winston": "^3.13.1"
-  },
+  "main": "./dist/place-entry.js",
+  "types": "./dist/place-entry.d.ts",
   "exports": {
-    ".": "./index.js",
+    ".": {
+      "types": "./dist/place-entry.d.ts",
+      "import": "./dist/place-entry.js"
+    },
     "./place": {
       "types": "./dist/place-entry.d.ts",
       "import": "./dist/place-entry.js"
@@ -44,8 +25,41 @@
     "./reader-client": {
       "types": "./dist/reader-client.d.ts",
       "import": "./dist/reader-client.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && ../../GUI/Typescript/node_modules/.bin/tsc -p tsconfig.build.json && node scripts/fix-dts.mjs",
+    "test": "node --test tests/place.test.ts tests/record.test.ts tests/crawl.test.ts tests/walk.test.ts tests/reader.test.ts",
+    "test:me-parity": "node --test tests/selector.parity.test.ts",
+    "test:compat": "../../GUI/Typescript/node_modules/.bin/tsx --test tests/parity.test.ts",
+    "test:e2e": "../../GUI/Typescript/node_modules/.bin/tsx tests/resolve.e2e.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/neurons-me/this.url.git"
+  },
+  "homepage": "https://neurons-me.github.io/this.url/",
+  "keywords": [
+    "url",
+    "place",
+    "crawler",
+    "graph",
+    "neurons.me",
+    "all.this",
+    ".me"
+  ],
+  "author": "suign",
+  "license": "MIT",
   "peerDependencies": {
     "this.me": ">=4.5.0"
   },
