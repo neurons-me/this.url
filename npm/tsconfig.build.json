@@ -13,10 +13,18 @@
     "strict": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "../../GUI/Typescript/node_modules/@types"
+    ]
   },
   "files": [
     "src/place-entry.ts",
-    "src/sealed.ts"
+    "src/sealed.ts",
+    "src/reader.ts",
+    "src/reader-client.ts"
   ]
 }
